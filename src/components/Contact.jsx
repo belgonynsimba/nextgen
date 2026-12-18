@@ -1,25 +1,51 @@
-import { useEffect, useRef, useState } from "react";
-import { Mail, Phone, MapPin, Loader2, AlertTriangle } from "lucide-react";
+import { Mail, Phone, MapPin } from "lucide-react";
+import { ORG } from "../config/site";
+import { sendFormSubmission, isValidEmail } from "../lib/formsubmit";
+import { useForm } from "../lib/useForm";
+import {
+  TextField,
+  Honeypot,
+  FormStatus,
+  SubmitButton,
+} from "./ui/FormFields";
 
-// No-account email relay via FormSubmit
-const RECIPIENT = "belgony.nsimba@nextgenscholarsacademy.com";
+const initialValues = { name: "", email: "", subject: "", message: "", _gotcha: "" };
+
+function validate(v) {
+  return {
+    name: v.name.trim() ? "" : "Please enter your name.",
+    email: !v.email.trim()
+      ? "Please enter your email address."
+      : isValidEmail(v.email)
+      ? ""
+      : "Please enter a valid email address, like name@example.com.",
+    subject: v.subject.trim() ? "" : "Please add a subject.",
+    message: !v.message.trim()
+      ? "Please enter a message."
+      : v.message.trim().length < 10
+      ? "Please add a little more detail (at least 10 characters)."
+      : "",
+  };
+}
+
+async function submit(v) {
+  await sendFormSubmission(
+    {
+      Name: v.name.trim(),
+      Email: v.email.trim(),
+      Subject: v.subject.trim(),
+      Message: v.message.trim(),
+    },
+    {
+      subject: `NextGen Contact: ${v.subject.trim()}`,
+      replyTo: v.email.trim(),
+    }
+  );
+}
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-    bait: "", // honeypot
-  });
-
-  const [status, setStatus] = useState("idle"); // 'idle' | 'submitting' | 'success' | 'error'
-  const [errorMsg, setErrorMsg] = useState("");
-  const hideTimerRef = useRef(null);
-
-  useEffect(() => {
-    // cleanup timer on unmount
-    return () => hideTimerRef.current && clearTimeout(hideTimerRef.current);
-  }, []);
+  const { values, errors, status, serverError, formRef, handleChange, handleBlur, handleSubmit } =
+    useForm(initialValues, validate, submit);
 
   const contactInfo = [
     {
@@ -27,254 +53,116 @@ export default function Contact() {
       title: "Address",
       content: (
         <>
-          33309 1st Way South A205
+          {ORG.address.line1}
           <br />
-          Federal Way, WA 98003
+          {ORG.address.line2}
         </>
       ),
     },
-    { icon: Phone, title: "Phone", content: "(206) 823-4047" },
+    {
+      icon: Phone,
+      title: "Phone",
+      content: (
+        <a href={ORG.phoneHref} className="text-brand-800 hover:underline">
+          {ORG.phone}
+        </a>
+      ),
+    },
     {
       icon: Mail,
       title: "Email",
-      content: "belgony.nsimba@nextgenscholarsacademy.com",
+      content: (
+        <a href={`mailto:${ORG.email}`} className="break-all text-brand-800 hover:underline">
+          {ORG.email}
+        </a>
+      ),
     },
   ];
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((s) => ({ ...s, [name]: value }));
-  };
-
-  const validEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setErrorMsg("");
-
-    if (
-      !formData.name.trim() ||
-      !formData.email.trim() ||
-      !formData.message.trim()
-    ) {
-      setStatus("error");
-      setErrorMsg("Please fill out all fields.");
-      return;
-    }
-    if (!validEmail(formData.email)) {
-      setStatus("error");
-      setErrorMsg("Please enter a valid email address.");
-      return;
-    }
-    if (formData.bait) return; // bot
-
-    try {
-      setStatus("submitting");
-
-      const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(
-        RECIPIENT
-      )}`;
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          _subject: `NextGen Contact — ${formData.name}`,
-          _template: "table",
-          _captcha: "false",
-          _replyto: formData.email,
-        }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(
-          data?.errors?.[0]?.message || `Request failed (${res.status})`
-        );
-      }
-
-      setFormData({ name: "", email: "", message: "", bait: "" });
-      setStatus("success");
-
-      // auto-hide the "Sent." badge after 5s
-      hideTimerRef.current && clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = setTimeout(() => setStatus("idle"), 5000);
-    } catch (err) {
-      setStatus("error");
-      setErrorMsg(err?.message || "Something went wrong. Please try again.");
-    }
-  };
+  const fieldProps = (name) => ({
+    id: `contact-${name}`,
+    name,
+    value: values[name],
+    onChange: handleChange,
+    onBlur: handleBlur,
+    error: errors[name],
+  });
 
   return (
-    <section id="contact" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-center mb-12">Contact Us</h2>
-
-        <div className="grid md:grid-cols-2 gap-12">
-          {/* LEFT: contact info */}
-          <div>
-            <h3 className="text-xl font-semibold mb-6">Get in Touch</h3>
-            <div className="space-y-4 mb-8 border-l-4 border-blue-600 pl-4">
-              {contactInfo.map((info, i) => (
-                <div key={i} className="flex items-start">
-                  <info.icon
-                    className="mr-3 mt-1 flex-shrink-0"
-                    style={{ color: "#1e40af" }}
-                    size={20}
-                  />
-                  <div className="text-gray-700">
-                    <strong>{info.title}:</strong>
-                    <br />
-                    {info.content}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="text-gray-600">
+    <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-24 bg-slate-50 py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-5">
+          {/* Contact info */}
+          <div className="lg:col-span-2">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-brand-700">
+              Contact Us
+            </p>
+            <h2 id="contact-heading" className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+              Get in Touch
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-gray-600">
               Have questions about our programs? We&apos;d love to hear from
               you. Reach out to us directly or fill out the contact form.
             </p>
+
+            <ul className="mt-8 space-y-6">
+              {contactInfo.map((info) => (
+                <li key={info.title} className="flex gap-4">
+                  <span className="inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-brand-800 text-white">
+                    <info.icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="font-semibold text-gray-900">{info.title}</p>
+                    <div className="text-gray-700">{info.content}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* RIGHT: form */}
-          <div>
-            {/* Success message — beautiful and professional */}
-            {status === "success" && (
-              <div className="mb-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg shadow-sm">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                      <svg
-                        className="w-5 h-5 text-green-600"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M5 13l4 4L19 7"
-                        ></path>
-                      </svg>
-                    </div>
-                  </div>
-                  <div className="ml-3">
-                    <h3 className="text-sm font-medium text-green-800">
-                      Message Sent Successfully!
-                    </h3>
-                    <p className="text-sm text-green-700 mt-1">
-                      Thank you for reaching out. We'll get back to you soon.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Error message — beautiful and professional */}
-            {status === "error" && (
-              <div className="mb-6 p-4 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-lg shadow-sm">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
-                      <AlertTriangle className="w-5 h-5 text-red-600" />
-                    </div>
-                  </div>
-                  <div className="ml-3">
-                    <h3 className="text-sm font-medium text-red-800">
-                      Unable to Send Message
-                    </h3>
-                    <p className="text-sm text-red-700 mt-1">
-                      {errorMsg || "Please try again or contact us directly."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {/* honeypot */}
-              <input
-                type="text"
-                name="bait"
-                value={formData.bait}
-                onChange={handleChange}
-                className="hidden"
-                tabIndex={-1}
-                autoComplete="off"
+          {/* Form */}
+          <div className="lg:col-span-3">
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+              <FormStatus
+                status={status}
+                successTitle="Message sent — thank you!"
+                successText="Thanks for reaching out. We'll get back to you soon."
+                errorText={serverError}
               />
 
-              <div>
-                <label htmlFor="name" className="block text-gray-700 mb-2">
-                  Name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
+              <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
+                <p className="text-sm text-gray-500">
+                  Fields marked <span className="text-red-700" aria-hidden="true">*</span>
+                  <span className="sr-only">with an asterisk</span> are required.
+                </p>
+                <Honeypot value={values._gotcha} onChange={handleChange} />
 
-              <div>
-                <label htmlFor="email" className="block text-gray-700 mb-2">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <TextField {...fieldProps("name")} label="Name" required autoComplete="name" />
+                  <TextField
+                    {...fieldProps("email")}
+                    type="email"
+                    label="Email"
+                    required
+                    autoComplete="email"
+                    inputMode="email"
+                  />
+                </div>
+                <TextField {...fieldProps("subject")} label="Subject" required maxLength={150} />
+                <TextField
+                  {...fieldProps("message")}
+                  as="textarea"
+                  rows={5}
+                  label="Message"
                   required
+                  maxLength={5000}
                 />
-              </div>
 
-              <div>
-                <label htmlFor="message" className="block text-gray-700 mb-2">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  rows="4"
-                  value={formData.message}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={status === "submitting"}
-                className="text-white px-6 py-2 rounded-md transition-colors disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
-                style={{ backgroundColor: "#1e40af" }}
-                onMouseEnter={(e) => {
-                  e.target.style.backgroundColor = "#1e3a8a";
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.backgroundColor = "#1e40af";
-                }}
-              >
-                {status === "submitting" ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    Sending…
-                  </>
-                ) : (
-                  "Send Message"
-                )}
-              </button>
-            </form>
+                <SubmitButton submitting={status === "submitting"} submittingText="Sending…">
+                  Send Message
+                </SubmitButton>
+              </form>
+            </div>
           </div>
         </div>
       </div>

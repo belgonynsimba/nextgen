@@ -1,5 +1,3 @@
-import { useState } from "react";
-import Contact from "../components/Contact";
 import {
   Code,
   Shield,
@@ -8,345 +6,220 @@ import {
   Laptop,
   Server,
   Database,
-  Lock,
   Users,
   Award,
   ArrowRight,
-  CheckCircle,
-  Download,
-  ExternalLink,
+  CheckCircle2,
+  Briefcase,
+  Handshake,
+  GraduationCap,
 } from "lucide-react";
+import ApplyButton from "../components/ui/ApplyButton";
+import Button from "../components/ui/Button";
+import { PageHero, Section, SectionHeading } from "../components/ui/Section";
+import PartnerButton from "../components/ui/PartnerButton";
+
+const itPathways = [
+  {
+    icon: Monitor,
+    title: "IT Support",
+    description: "First line of defense in tech support, troubleshooting hardware and software issues.",
+    careers: ["Help Desk Technician", "IT Support Specialist", "Desktop Support"],
+  },
+  {
+    icon: Server,
+    title: "System Administration",
+    description: "Manage and maintain computer systems, servers, and user accounts.",
+    careers: ["System Administrator", "IT Specialist", "Cloud Systems Support"],
+  },
+  {
+    icon: Network,
+    title: "Network Administration",
+    description: "Design, configure, and secure networks that connect people and systems.",
+    careers: ["Network Administrator", "Network Support Specialist", "Network Engineer"],
+  },
+  {
+    icon: Shield,
+    title: "Cybersecurity",
+    description: "Protect organizations from digital threats and secure sensitive data.",
+    careers: ["Security Analyst", "SOC Analyst", "Cybersecurity Specialist"],
+  },
+];
+
+const softwarePathways = [
+  {
+    icon: Code,
+    title: "Front-End Development",
+    description: "Create interactive, user-friendly websites and applications.",
+    careers: ["Front-End Developer", "Web Designer", "UI/UX Developer"],
+  },
+  {
+    icon: Database,
+    title: "Back-End Development",
+    description: "Build server-side logic and manage databases for applications.",
+    careers: ["Back-End Developer", "API Developer", "Database Developer"],
+  },
+  {
+    icon: Laptop,
+    title: "Full-Stack Development",
+    description: "Master both front-end and back-end development for complete applications.",
+    careers: ["Full-Stack Developer", "Software Engineer", "Web Application Developer"],
+  },
+];
+
+const programBenefits = [
+  { icon: Award, title: "Industry Certifications", description: "Earn recognized certifications like CompTIA A+, Network+, Security+" },
+  { icon: Users, title: "Professional Mentorship", description: "Learn from industry professionals and build your network" },
+  { icon: CheckCircle2, title: "Hands-on Experience", description: "Real-world projects and internship opportunities" },
+  { icon: Briefcase, title: "Career Placement", description: "Job placement support and interview preparation" },
+];
+
+const supportGrid = [
+  { icon: Users, title: "Mentorship", text: "Industry professionals" },
+  { icon: Award, title: "Certifications", text: "Industry recognized" },
+  { icon: CheckCircle2, title: "Hands-on Labs", text: "Real-world experience" },
+  { icon: Briefcase, title: "Job Placement", text: "Career support" },
+];
+
+function PathwayCard({ pathway }) {
+  return (
+    <div className="flex h-full flex-col rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+      <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-800">
+        <pathway.icon className="h-6 w-6" aria-hidden="true" />
+      </span>
+      <h3 className="text-xl font-semibold text-gray-900">{pathway.title}</h3>
+      <p className="mt-3 leading-relaxed text-gray-600">{pathway.description}</p>
+      <div className="mt-5 flex-1">
+        <p className="mb-2 text-sm font-semibold text-brand-900">Career Opportunities</p>
+        <ul className="space-y-1.5">
+          {pathway.careers.map((c) => (
+            <li key={c} className="flex items-center gap-2 text-sm text-gray-700">
+              <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-green-700" aria-hidden="true" />
+              {c}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <Button to="/students#pathways" variant="outline" size="sm" className="mt-6 w-full">
+        Learn more<span className="sr-only"> about {pathway.title}</span>
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
 
 const Training = () => {
-  const [activeTab, setActiveTab] = useState("overview");
-
-  const itPathways = [
-    {
-      icon: <Monitor className="w-8 h-8" />,
-      title: "IT Support",
-      description:
-        "First line of defense in tech support, troubleshooting hardware and software issues.",
-      careers: [
-        "Help Desk Technician",
-        "IT Support Specialist",
-        "Desktop Support",
-      ],
-    },
-    {
-      icon: <Server className="w-8 h-8" />,
-      title: "System Administration",
-      description:
-        "Manage and maintain computer systems, servers, and user accounts.",
-      careers: [
-        "System Administrator",
-        "IT Specialist",
-        "Cloud Systems Support",
-      ],
-    },
-    {
-      icon: <Network className="w-8 h-8" />,
-      title: "Network Administration",
-      description:
-        "Design, configure, and secure networks that connect people and systems.",
-      careers: [
-        "Network Administrator",
-        "Network Support Specialist",
-        "Network Engineer",
-      ],
-    },
-    {
-      icon: <Shield className="w-8 h-8" />,
-      title: "Cybersecurity",
-      description:
-        "Protect organizations from digital threats and secure sensitive data.",
-      careers: ["Security Analyst", "SOC Analyst", "Cybersecurity Specialist"],
-    },
-  ];
-
-  const softwarePathways = [
-    {
-      icon: <Code className="w-8 h-8" />,
-      title: "Front-End Development",
-      description:
-        "Create interactive, user-friendly websites and applications.",
-      careers: ["Front-End Developer", "Web Designer", "UI/UX Developer"],
-    },
-    {
-      icon: <Database className="w-8 h-8" />,
-      title: "Back-End Development",
-      description:
-        "Build server-side logic and manage databases for applications.",
-      careers: ["Back-End Developer", "API Developer", "Database Developer"],
-    },
-    {
-      icon: <Laptop className="w-8 h-8" />,
-      title: "Full-Stack Development",
-      description:
-        "Master both front-end and back-end development for complete applications.",
-      careers: [
-        "Full-Stack Developer",
-        "Software Engineer",
-        "Web Application Developer",
-      ],
-    },
-  ];
-
-  const programBenefits = [
-    {
-      icon: <Award className="w-6 h-6" />,
-      title: "Industry Certifications",
-      description:
-        "Earn recognized certifications like CompTIA A+, Network+, Security+",
-    },
-    {
-      icon: <Users className="w-6 h-6" />,
-      title: "Professional Mentorship",
-      description: "Learn from industry professionals and build your network",
-    },
-    {
-      icon: <CheckCircle className="w-6 h-6" />,
-      title: "Hands-on Experience",
-      description: "Real-world projects and internship opportunities",
-    },
-    {
-      icon: <ArrowRight className="w-6 h-6" />,
-      title: "Career Placement",
-      description: "Job placement support and interview preparation",
-    },
-  ];
-
   return (
-    <div className="font-sans">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-600 to-blue-800 text-white py-24">
-        <div className="absolute inset-0 bg-black opacity-20"></div>
-        <div className="relative max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold mb-6">Job Training</h1>
-            <p className="text-2xl text-blue-100 mb-8 max-w-4xl mx-auto">
-              Transform Your Future with Career Pathways from NextGen Scholars
-              Academy
-            </p>
-            <p className="text-lg text-blue-100 max-w-5xl mx-auto leading-relaxed">
-              At NextGen Scholars Academy, you'll receive immersive job
-              training, gain professional experience to build your resume, and
-              grow your network to jumpstart your career in IT, cybersecurity,
-              software & web development, or network administration. Our four
-              Career Pathways combine technical and professional training with
-              access to internships and job placement support through our
-              employer and industry partners.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors">
+    <>
+      <PageHero
+        eyebrow="Career Pathways"
+        title="Job Training"
+        subtitle="Transform Your Future with Career Pathways from NextGen Scholars Academy"
+        actions={
+          <>
+            <ApplyButton variant="gold" size="lg">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" />
               Become a Student
-            </button>
-            <button className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors">
+            </ApplyButton>
+            <PartnerButton variant="outline-light" size="lg">
+              <Handshake className="h-5 w-5" aria-hidden="true" />
               Become a Partner
-            </button>
-            <button className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors flex items-center">
-              <Download className="w-5 h-5 mr-2" />
-              Download Our Training Offerings Catalog
-            </button>
-          </div>
+            </PartnerButton>
+          </>
+        }
+      >
+        <p>
+          At NextGen Scholars Academy, you&apos;ll receive immersive job
+          training, gain professional experience to build your resume, and grow
+          your network to jumpstart your career in IT, cybersecurity, software
+          &amp; web development, or network administration. Our four Career
+          Pathways combine technical and professional training with access to
+          internships and job placement support through our employer and
+          industry partners.
+        </p>
+      </PageHero>
+
+      <Section>
+        <SectionHeading eyebrow="Infrastructure & Security" title="IT Career Pathways">
+          <p>Master the technical skills needed to excel in IT infrastructure and support roles.</p>
+        </SectionHeading>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {itPathways.map((p) => (
+            <PathwayCard key={p.title} pathway={p} />
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* IT Pathways Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              IT Career Pathways
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Master the technical skills needed to excel in IT infrastructure
-              and support roles
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {itPathways.map((pathway, index) => (
-              <div
-                key={index}
-                className="bg-gray-50 p-8 rounded-xl hover:shadow-lg transition-all duration-300 hover:-translate-y-2"
-              >
-                <div className="text-blue-600 mb-6">{pathway.icon}</div>
-                <h3 className="text-2xl font-bold mb-4 text-gray-900">
-                  {pathway.title}
-                </h3>
-                <p className="text-gray-600 mb-6 leading-relaxed">
-                  {pathway.description}
-                </p>
-                <div className="space-y-2">
-                  <p className="text-sm font-semibold text-blue-800 mb-2">
-                    Career Opportunities:
-                  </p>
-                  {pathway.careers.map((career, careerIndex) => (
-                    <div key={careerIndex} className="flex items-center">
-                      <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                      <span className="text-blue-700 text-sm">{career}</span>
-                    </div>
-                  ))}
-                </div>
-                <button className="w-full mt-6 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center">
-                  Learn More <ArrowRight className="w-4 h-4 ml-2" />
-                </button>
-              </div>
-            ))}
-          </div>
+      <Section tone="brand">
+        <SectionHeading eyebrow="Development" title="Software & Web Development">
+          <p>Create the digital experiences that power our connected world.</p>
+        </SectionHeading>
+        <div className="grid gap-6 md:grid-cols-3">
+          {softwarePathways.map((p) => (
+            <PathwayCard key={p.title} pathway={p} />
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* Software & Web Development Section */}
-      <section className="py-20 bg-blue-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Software & Web Development
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Create the digital experiences that power our connected world
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {softwarePathways.map((pathway, index) => (
-              <div
-                key={index}
-                className="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
-              >
-                <div className="text-blue-600 mb-6">{pathway.icon}</div>
-                <h3 className="text-2xl font-bold mb-4 text-gray-900">
-                  {pathway.title}
-                </h3>
-                <p className="text-gray-600 mb-6 leading-relaxed">
-                  {pathway.description}
-                </p>
-                <div className="space-y-2">
-                  <p className="text-sm font-semibold text-blue-800 mb-2">
-                    Career Opportunities:
-                  </p>
-                  {pathway.careers.map((career, careerIndex) => (
-                    <div key={careerIndex} className="flex items-center">
-                      <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
-                      <span className="text-blue-700 text-sm">{career}</span>
-                    </div>
-                  ))}
-                </div>
-                <button className="w-full mt-6 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center">
-                  Learn More <ArrowRight className="w-4 h-4 ml-2" />
-                </button>
-              </div>
-            ))}
-          </div>
+      <Section>
+        <SectionHeading eyebrow="Why NextGen" title="Why Choose NextGen Scholars Academy?">
+          <p>
+            Designed for young adults who may face barriers to accessing
+            education and job opportunities, you&apos;ll learn in a supportive
+            and inclusive environment with experienced staff and mentors.
+          </p>
+        </SectionHeading>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {programBenefits.map((b) => (
+            <div key={b.title} className="text-center">
+              <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-800">
+                <b.icon className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h3 className="text-lg font-semibold text-gray-900">{b.title}</h3>
+              <p className="mt-2 text-gray-600">{b.description}</p>
+            </div>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      {/* Program Benefits */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Why Choose NextGen Scholars Academy?
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Designed for young adults who may face barriers to accessing
-              education and job opportunities, you'll learn in a supportive and
-              inclusive environment with experienced staff and mentors.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {programBenefits.map((benefit, index) => (
-              <div key={index} className="text-center">
-                <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <div className="text-blue-600">{benefit.icon}</div>
-                </div>
-                <h3 className="text-xl font-semibold mb-3 text-gray-900">
-                  {benefit.title}
-                </h3>
-                <p className="text-gray-600">{benefit.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Additional Support Section */}
-      <section className="py-20 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-4xl font-bold text-gray-900 mb-6">
-                Comprehensive Support
-              </h2>
-              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+      <Section tone="muted">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <SectionHeading align="left" eyebrow="Support" title="Comprehensive Support">
+              <p>
                 In addition to virtual and in-person training and internship
-                opportunities, you'll have access to career development
+                opportunities, you&apos;ll have access to career development
                 workshops, resume and interview preparation, and job placement
                 support — all aimed at ensuring you are well-prepared to launch
                 a successful career.
               </p>
-              <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-                Whether you're just starting your career or looking to make a
-                change, NextGen Scholars Academy can help you achieve your
+              <p>
+                Whether you&apos;re just starting your career or looking to make
+                a change, NextGen Scholars Academy can help you achieve your
                 goals.
               </p>
-              <div className="flex items-center text-blue-600 font-semibold">
-                <ArrowRight className="w-5 h-5 mr-2" />
-                <span>Start your journey today</span>
-              </div>
-            </div>
-            <div className="relative">
-              <div className="bg-white p-8 rounded-2xl shadow-lg">
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="text-center">
-                    <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <Users className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900">Mentorship</h4>
-                    <p className="text-sm text-gray-600">
-                      Industry professionals
-                    </p>
-                  </div>
-                  <div className="text-center">
-                    <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <Award className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900">
-                      Certifications
-                    </h4>
-                    <p className="text-sm text-gray-600">Industry recognized</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <CheckCircle className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900">
-                      Hands-on Labs
-                    </h4>
-                    <p className="text-sm text-gray-600">
-                      Real-world experience
-                    </p>
-                  </div>
-                  <div className="text-center">
-                    <div className="bg-blue-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <ArrowRight className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <h4 className="font-semibold text-gray-900">
-                      Job Placement
-                    </h4>
-                    <p className="text-sm text-gray-600">Career support</p>
-                  </div>
-                </div>
-              </div>
+            </SectionHeading>
+            <div className="-mt-4">
+              <ApplyButton>
+                Start your journey today
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </ApplyButton>
             </div>
           </div>
+          <div className="grid grid-cols-2 gap-6 rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+            {supportGrid.map((s) => (
+              <div key={s.title} className="text-center">
+                <span className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-800">
+                  <s.icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h3 className="font-semibold text-gray-900">{s.title}</h3>
+                <p className="text-sm text-gray-600">{s.text}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </section>
-    </div>
+      </Section>
+    </>
   );
 };
 

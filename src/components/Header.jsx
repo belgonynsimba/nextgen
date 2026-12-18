@@ -1,167 +1,143 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import logoImage from "../assets/images/logo_noText.png";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { Menu, X, Heart } from "lucide-react";
+import crest from "../assets/images/optimized/crest-96.png";
+import ApplyButton from "./ui/ApplyButton";
+import Button from "./ui/Button";
+import { NAV_ITEMS, ORG } from "../config/site";
+
+const navLinkClass = ({ isActive }) =>
+  `whitespace-nowrap rounded-md px-2.5 py-2 text-[15px] font-medium transition-colors ${
+    isActive
+      ? "text-brand-800 bg-brand-50"
+      : "text-gray-700 hover:text-brand-800 hover:bg-gray-50"
+  }`;
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
 
-  const navItems = [
-    { path: "/", label: "Home" },
-    { path: "/students", label: "Students" },
-    { path: "/training", label: "Job Training" },
-    { path: "/partners", label: "Corporate Partners" },
-    { path: "/get-involved", label: "Get Involved" },
-    { path: "/about", label: "About" },
-  ];
+  // Close the mobile menu whenever the route changes.
+  const [lastPath, setLastPath] = useState(location.pathname);
+  if (location.pathname !== lastPath) {
+    setLastPath(location.pathname);
+    setIsMenuOpen(false);
+  }
 
-  const isActive = (path) => {
-    if (path === "/" && location.pathname === "/") return true;
-    if (path !== "/" && location.pathname.startsWith(path)) return true;
-    return false;
-  };
+  // Escape closes the mobile menu.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (e) => e.key === "Escape" && setIsMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMenuOpen]);
 
   return (
-    <nav className="bg-white shadow-lg fixed w-full z-50">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <img
-              src={logoImage}
-              alt="NextGen Scholars Academy"
-              className="h-6 sm:h-8 w-auto mr-2 sm:mr-3"
-            />
-            <div className="w-px h-6 bg-gray-300 mr-2 sm:mr-3"></div>
-            <Link
-              to="/"
-              className="text-sm sm:text-lg font-bold ml-2 sm:ml-0"
-              style={{ color: "#1e40af" }}
-            >
-              <span className="hidden sm:inline">NextGen Scholars Academy</span>
-              <span className="sm:hidden">NextGen</span>
-            </Link>
-          </div>
+    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-brand-800 focus:px-4 focus:py-2 focus:text-white"
+      >
+        Skip to main content
+      </a>
+      <nav
+        aria-label="Main"
+        className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8"
+      >
+        <Link
+          to="/"
+          className="flex min-w-0 items-center gap-3"
+          aria-label={`${ORG.name} — home`}
+        >
+          <img
+            src={crest}
+            alt=""
+            width="48"
+            height="35"
+            className="h-9 w-auto lg:h-11"
+          />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate text-base font-bold tracking-tight text-brand-800 sm:text-lg">
+              {ORG.name}
+            </span>
+            <span className="hidden text-xs font-medium uppercase tracking-wider text-gray-500 sm:block xl:hidden 2xl:block">
+              {ORG.tagline}
+            </span>
+          </span>
+        </Link>
 
-          {/* Desktop Navigation */}
-          <div className="hidden xl:flex items-center space-x-6">
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`transition-all duration-300 ${
-                  isActive(item.path) ? "font-semibold" : "text-gray-600"
-                }`}
-                style={{
-                  color: isActive(item.path) ? "#1e40af" : undefined,
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive(item.path)) {
-                    e.target.style.color = "#1e40af";
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive(item.path)) {
-                    e.target.style.color = "#6b7280";
-                  }
-                }}
-              >
-                {item.label}
-              </Link>
+        {/* Desktop navigation */}
+        <div className="hidden items-center gap-1 xl:flex">
+          <ul className="flex items-center gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.path}>
+                <NavLink to={item.path} end={item.path === "/"} className={navLinkClass}>
+                  {item.label}
+                </NavLink>
+              </li>
             ))}
-            <button
-              className="text-white px-6 py-2 rounded-md transition-colors"
-              style={{ backgroundColor: "#1e40af" }}
-              onMouseEnter={(e) => {
-                e.target.style.backgroundColor = "#1e3a8a";
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.backgroundColor = "#1e40af";
-              }}
-            >
-              Apply Now
-            </button>
-            <Link
-              to="/donate"
-              className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition-colors inline-block"
-            >
+          </ul>
+          <div className="ml-3 flex items-center gap-2">
+            <ApplyButton size="sm" className="whitespace-nowrap">Apply Now</ApplyButton>
+            <Button to="/donate" variant="success" size="sm">
+              <Heart className="h-4 w-4" aria-hidden="true" />
               Donate
-            </Link>
-          </div>
-
-          {/* Mobile/Tablet menu button */}
-          <div className="xl:hidden flex items-center">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-blue-600 transition-colors"
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+            </Button>
           </div>
         </div>
-      </div>
 
-      {/* Mobile/Tablet Navigation */}
+        {/* Mobile menu button */}
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen((o) => !o)}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100 hover:text-brand-800 xl:hidden"
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+        >
+          <span className="sr-only">{isMenuOpen ? "Close menu" : "Open menu"}</span>
+          {isMenuOpen ? (
+            <X className="h-6 w-6" aria-hidden="true" />
+          ) : (
+            <Menu className="h-6 w-6" aria-hidden="true" />
+          )}
+        </button>
+      </nav>
+
+      {/* Mobile navigation */}
       {isMenuOpen && (
-        <div className="xl:hidden bg-white border-t shadow-lg">
-          <div className="px-2 pt-2 pb-3 space-y-1">
-            <div className="flex justify-center mb-4">
-              <img
-                src={logoImage}
-                alt="NextGen Scholars Academy"
-                className="h-8 w-auto"
-              />
-            </div>
-            {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={() => setIsMenuOpen(false)}
-                className={`block px-3 py-2 rounded-md transition-colors ${
-                  isActive(item.path)
-                    ? "bg-blue-50 font-semibold"
-                    : "text-gray-600 hover:bg-gray-50"
-                }`}
-                style={{
-                  color: isActive(item.path) ? "#1e40af" : undefined,
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive(item.path)) {
-                    e.target.style.color = "#1e40af";
+        <div
+          id="mobile-menu"
+          className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-gray-200 bg-white shadow-lg xl:hidden"
+        >
+          <ul className="space-y-1 px-4 py-4">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.path}>
+                <NavLink
+                  to={item.path}
+                  end={item.path === "/"}
+                  className={({ isActive }) =>
+                    `block rounded-md px-3 py-3 text-base font-medium ${
+                      isActive
+                        ? "bg-brand-50 text-brand-800"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-brand-800"
+                    }`
                   }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive(item.path)) {
-                    e.target.style.color = "#6b7280";
-                  }
-                }}
-              >
-                {item.label}
-              </Link>
+                >
+                  {item.label}
+                </NavLink>
+              </li>
             ))}
-            <button
-              className="w-full mt-4 text-white px-6 py-2 rounded-md transition-colors"
-              style={{ backgroundColor: "#1e40af" }}
-              onMouseEnter={(e) => {
-                e.target.style.backgroundColor = "#1e3a8a";
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.backgroundColor = "#1e40af";
-              }}
-            >
-              Apply Now
-            </button>
-            <Link
-              to="/donate"
-              className="w-full mt-2 bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition-colors inline-block text-center"
-              onClick={() => setIsMenuOpen(false)}
-            >
+          </ul>
+          <div className="grid gap-3 border-t border-gray-100 px-4 py-4 sm:grid-cols-2">
+            <ApplyButton className="w-full">Apply Now</ApplyButton>
+            <Button to="/donate" variant="success" className="w-full">
+              <Heart className="h-4 w-4" aria-hidden="true" />
               Donate
-            </Link>
+            </Button>
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 };
 

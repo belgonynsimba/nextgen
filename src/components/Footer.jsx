@@ -1,78 +1,115 @@
 import { Link } from "react-router-dom";
+import { Mail, MapPin, Phone } from "lucide-react";
+import crest from "../assets/images/optimized/crest-96.png";
+import { ORG, PARTNER_APPLICATION_URL } from "../config/site";
+
+const footerLinks = {
+  programs: [
+    { label: "Technical Training", path: "/training" },
+    { label: "Career Development", path: "/students" },
+    { label: "Mentorship", path: "/students" },
+    { label: "Internships", path: "/training" },
+    { label: "How to Apply", path: "/apply" },
+  ],
+  quickLinks: [
+    { label: "About Us", path: "/about" },
+    { label: "Students", path: "/students" },
+    { label: "Partners", path: "/partners" },
+    { label: "Become a Partner", href: PARTNER_APPLICATION_URL, path: "/partners#partner-form" },
+    { label: "Get Involved", path: "/get-involved" },
+    { label: "Donate", path: "/donate" },
+  ],
+};
 
 const Footer = () => {
-  const footerLinks = {
-    programs: [
-      { label: "Technical Training", path: "/training" },
-      { label: "Career Development", path: "/students" },
-      { label: "Mentorship", path: "/students" },
-      { label: "Internships", path: "/training" },
-    ],
-    quickLinks: [
-      { label: "About Us", path: "/about" },
-      { label: "Students", path: "/students" },
-      { label: "Partners", path: "/partners" },
-      { label: "Get Involved", path: "/get-involved" },
-    ],
-  };
-
   return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="grid md:grid-cols-4 gap-8">
+    <footer className="border-t-4 border-gold-400 bg-brand-950 text-blue-100">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h3 className="text-xl font-bold mb-4">NextGen Scholars Academy</h3>
-            <p className="text-gray-400">
+            <div className="flex items-center gap-3">
+              <img src={crest} alt="" width="48" height="35" className="h-10 w-auto" loading="lazy" />
+              <p className="text-lg font-bold text-white">{ORG.name}</p>
+            </div>
+            <p className="mt-4 leading-relaxed">
               Empowering the next generation of leaders through education and
               opportunity.
             </p>
           </div>
 
-          <div>
-            <h4 className="font-semibold mb-4">Programs</h4>
-            <ul className="space-y-2 text-gray-400">
+          <nav aria-labelledby="footer-programs">
+            <h2 id="footer-programs" className="mb-4 font-semibold text-white">
+              Programs
+            </h2>
+            <ul className="space-y-2.5">
               {footerLinks.programs.map((link) => (
                 <li key={link.label}>
-                  <Link
-                    to={link.path}
-                    className="hover:text-white transition-colors"
-                  >
+                  <Link to={link.path} className="hover:text-white hover:underline">
                     {link.label}
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h4 className="font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2 text-gray-400">
+          <nav aria-labelledby="footer-quick">
+            <h2 id="footer-quick" className="mb-4 font-semibold text-white">
+              Quick Links
+            </h2>
+            <ul className="space-y-2.5">
               {footerLinks.quickLinks.map((link) => (
                 <li key={link.label}>
-                  <Link
-                    to={link.path}
-                    className="hover:text-white transition-colors"
-                  >
-                    {link.label}
-                  </Link>
+                  {link.href ? (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-white hover:underline"
+                    >
+                      {link.label}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    <Link to={link.path} className="hover:text-white hover:underline">
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <div>
-            <h4 className="font-semibold mb-4">Contact Us</h4>
-            <ul className="space-y-2 text-gray-400">
-              <li>33309 1st Way South A205</li>
-              <li>Federal Way, WA 98003</li>
-              <li>Phone: (206) 823-4047</li>
-              <li>Email: belgony.nsimba@nextgenscholarsacademy.com</li>
-            </ul>
+            <h2 className="mb-4 font-semibold text-white">Contact Us</h2>
+            <address className="space-y-3 not-italic">
+              <p className="flex gap-3">
+                <MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-gold-300" aria-hidden="true" />
+                <span>
+                  {ORG.address.line1}
+                  <br />
+                  {ORG.address.line2}
+                </span>
+              </p>
+              <p className="flex gap-3">
+                <Phone className="mt-0.5 h-5 w-5 flex-shrink-0 text-gold-300" aria-hidden="true" />
+                <a href={ORG.phoneHref} className="hover:text-white hover:underline">
+                  {ORG.phone}
+                </a>
+              </p>
+              <p className="flex gap-3">
+                <Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-gold-300" aria-hidden="true" />
+                <a href={`mailto:${ORG.email}`} className="break-all hover:text-white hover:underline">
+                  {ORG.email}
+                </a>
+              </p>
+            </address>
           </div>
         </div>
 
-        <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-          <p>&copy; 2025 NextGen Scholars Academy. All rights reserved.</p>
+        <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-blue-200">
+          <p>
+            &copy; {new Date().getFullYear()} {ORG.name}. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>

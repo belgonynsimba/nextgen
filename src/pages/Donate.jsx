@@ -1,340 +1,265 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  DollarSign,
   Calendar,
-  CheckCircle,
+  CalendarSync,
+  CheckCircle2,
   Heart,
   ArrowRight,
   Gift,
   Star,
-  Users,
   Award,
+  Info,
+  Mail,
+  Phone,
 } from "lucide-react";
+import { PageHero, Section, SectionHeading } from "../components/ui/Section";
+import { ORG } from "../config/site";
+
+/*
+ * NOTE: No payment processor is connected yet. This page lets donors choose an
+ * amount and then shows how to complete the gift by contacting the Academy.
+ * Connecting a processor (e.g. Stripe, PayPal Giving, Givebutter) is a separate
+ * project that requires an account owned by the organization.
+ */
+
+const suggestedAmounts = [50, 500, 1000, 5000];
+
+const impactExamples = [
+  { amount: 50, impact: "Certification voucher", icon: Award },
+  { amount: 500, impact: "Student support services", icon: Heart },
+  { amount: 1000, impact: "Full program scholarship", icon: Star },
+  { amount: 5000, impact: "Complete training program for one student", icon: Gift },
+];
+
+const formatUsd = (n) => `$${Number(n).toLocaleString("en-US")}`;
+
+const toggleBase =
+  "flex items-center justify-center gap-3 rounded-xl border-2 p-5 text-center font-semibold transition";
+const toggleOn = "border-brand-800 bg-brand-800 text-white shadow-sm";
+const toggleOff = "border-gray-200 bg-white text-gray-800 hover:border-brand-400 hover:bg-brand-50";
 
 const Donate = () => {
-  const [donationType, setDonationType] = useState("one-time"); // 'one-time' or 'monthly'
+  const [donationType, setDonationType] = useState("one-time");
   const [selectedAmount, setSelectedAmount] = useState(null);
   const [customAmount, setCustomAmount] = useState("");
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(null);
 
-  const suggestedAmounts = [50, 500, 1000, 5000];
+  const finalAmount = customAmount ? parseInt(customAmount, 10) : selectedAmount;
 
   const handleAmountSelect = (amount) => {
-    console.log("🔵 Amount selected:", amount);
     setSelectedAmount(amount);
-    setCustomAmount(""); // Clear custom amount if a suggested amount is selected
-    console.log(
-      "🔵 State after amount select - selectedAmount:",
-      amount,
-      "customAmount:",
-      ""
-    );
+    setCustomAmount("");
+    setError("");
+    setSubmitted(null);
   };
 
   const handleCustomAmountChange = (e) => {
-    const value = e.target.value;
-    console.log("🟡 Custom amount changed:", value);
-    if (/^\d*$/.test(value)) {
-      // Only allow numbers
-      setCustomAmount(value);
-      setSelectedAmount(null); // Clear selected amount if custom amount is entered
-      console.log(
-        "🟡 State after custom amount - selectedAmount: null, customAmount:",
-        value
-      );
-    }
+    const value = e.target.value.replace(/[^\d]/g, "");
+    setCustomAmount(value);
+    setSelectedAmount(null);
+    setError("");
+    setSubmitted(null);
   };
 
   const handleSubmit = (e) => {
-    console.log("🚀 FORM SUBMIT TRIGGERED!");
-    console.log("🚀 Event:", e);
-    console.log("🚀 Event type:", e.type);
-    console.log("🚀 Event target:", e.target);
-
     e.preventDefault();
-    console.log("🚀 Prevent default called");
-    console.log("🚀 Form submitted"); // Debug log
-
-    console.log("🚀 Current state values:");
-    console.log("🚀 - selectedAmount:", selectedAmount);
-    console.log("🚀 - customAmount:", customAmount);
-    console.log("🚀 - donationType:", donationType);
-
-    const finalAmount = customAmount
-      ? parseFloat(customAmount)
-      : selectedAmount;
-
-    console.log("🚀 Final amount calculation:");
-    console.log("🚀 - customAmount exists:", !!customAmount);
-    console.log("🚀 - customAmount value:", customAmount);
-    console.log("🚀 - selectedAmount value:", selectedAmount);
-    console.log("🚀 - Final amount:", finalAmount);
-    console.log("🚀 - Donation type:", donationType);
-
-    if (finalAmount && finalAmount > 0) {
-      console.log("🚀 SUCCESS: Valid amount, showing alert");
-      // Show success message
-      alert(
-        `Thank you! You are donating ${donationType} $${finalAmount} to NextGen Scholars Academy!\n\n(This is a demo - no actual transaction occurs.)`
-      );
-
-      // Reset form after successful submission
-      setSelectedAmount(null);
-      setCustomAmount("");
-      setDonationType("one-time");
-      console.log("🚀 Form reset completed");
-
-      // In a real application, you would integrate with a payment gateway here
-    } else {
-      console.log("🚀 ERROR: Invalid amount, showing error alert");
-      alert("Please select or enter a valid donation amount.");
+    if (!finalAmount || finalAmount <= 0) {
+      setError("Please select or enter a donation amount.");
+      document.getElementById("custom-amount")?.focus();
+      return;
     }
+    setSubmitted({ amount: finalAmount, type: donationType });
   };
 
-  const impactExamples = [
-    {
-      amount: 50,
-      impact: "Certification voucher",
-      icon: <Award className="w-6 h-6" />,
-    },
-    {
-      amount: 500,
-      impact: "Student support services",
-      icon: <Heart className="w-6 h-6" />,
-    },
-    {
-      amount: 1000,
-      impact: "Full program scholarship",
-      icon: <Star className="w-6 h-6" />,
-    },
-    {
-      amount: 5000,
-      impact: "Complete training program for one student",
-      icon: <Gift className="w-6 h-6" />,
-    },
-  ];
+  const mailSubject = submitted
+    ? encodeURIComponent(
+        `Donation inquiry: ${submitted.type === "monthly" ? "monthly" : "one-time"} gift of ${formatUsd(submitted.amount)}`
+      )
+    : "";
 
   return (
-    <div className="font-sans">
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-blue-600 to-blue-800 text-white py-24">
-        <div className="absolute inset-0 bg-black opacity-20"></div>
-        <div className="relative max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold mb-6">DONATE</h1>
-            <h2 className="text-2xl text-blue-100 mb-8 max-w-4xl mx-auto">
-              Support NextGen Scholars Academy - Invest in the Next Generation
-              of Leaders
-            </h2>
-            <p className="text-lg text-blue-100 max-w-3xl mx-auto leading-relaxed">
-              Your support helps NextGen Scholars Academy provide life-changing
-              opportunities for students to succeed in education and careers.
-            </p>
-          </div>
-        </div>
-      </section>
+    <>
+      <PageHero
+        eyebrow="Donate"
+        title="Support NextGen Scholars Academy"
+        subtitle="Invest in the Next Generation of Leaders"
+      >
+        <p>
+          Your support helps NextGen Scholars Academy provide life-changing
+          opportunities for students to succeed in education and careers.
+        </p>
+      </PageHero>
 
-      {/* Donation Form Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="bg-white p-8 md:p-12 rounded-2xl shadow-xl border border-gray-100">
-            <div className="text-center mb-12">
-              <h3 className="text-3xl font-bold text-gray-900 mb-4">
-                Choose your donation
-              </h3>
-              <p className="text-lg text-gray-600">
-                Make a difference in the lives of future leaders
+      <Section>
+        <div className="mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-10">
+          <div className="mb-10 text-center">
+            <h2 className="text-3xl font-bold text-gray-900">Choose your donation</h2>
+            <p className="mt-2 text-lg text-gray-600">Make a difference in the lives of future leaders</p>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate className="space-y-8">
+            <fieldset>
+              <legend className="mb-4 text-lg font-semibold text-gray-900">Frequency</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <button
+                  type="button"
+                  aria-pressed={donationType === "one-time"}
+                  onClick={() => { setDonationType("one-time"); setSubmitted(null); }}
+                  className={`${toggleBase} ${donationType === "one-time" ? toggleOn : toggleOff}`}
+                >
+                  <Calendar className="h-5 w-5" aria-hidden="true" />
+                  One-time
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={donationType === "monthly"}
+                  onClick={() => { setDonationType("monthly"); setSubmitted(null); }}
+                  className={`${toggleBase} ${donationType === "monthly" ? toggleOn : toggleOff}`}
+                >
+                  <CalendarSync className="h-5 w-5" aria-hidden="true" />
+                  Monthly
+                </button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend className="mb-4 text-lg font-semibold text-gray-900">Suggested gift amounts (USD)</legend>
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                {suggestedAmounts.map((amount) => (
+                  <button
+                    key={amount}
+                    type="button"
+                    aria-pressed={selectedAmount === amount}
+                    onClick={() => handleAmountSelect(amount)}
+                    className={`rounded-xl border-2 px-3 py-5 text-center transition ${
+                      selectedAmount === amount ? toggleOn : toggleOff
+                    }`}
+                  >
+                    <span className="block text-2xl font-bold">{formatUsd(amount)}</span>
+                    <span className="mt-1 block text-sm opacity-90">
+                      {impactExamples.find((ex) => ex.amount === amount)?.impact}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <div>
+              <label htmlFor="custom-amount" className="mb-3 block text-lg font-semibold text-gray-900">
+                Or enter your own amount
+              </label>
+              <div className="relative max-w-sm">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl font-bold text-gray-500" aria-hidden="true">
+                  $
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  id="custom-amount"
+                  value={customAmount}
+                  onChange={handleCustomAmountChange}
+                  placeholder="e.g., 250"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "amount-error" : undefined}
+                  className={`w-full rounded-xl border-2 py-3.5 pl-10 pr-16 text-xl font-bold text-gray-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                    error ? "border-red-600" : "border-gray-300"
+                  }`}
+                />
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-semibold text-gray-500" aria-hidden="true">
+                  USD
+                </span>
+              </div>
+              {error && (
+                <p id="amount-error" className="mt-2 text-sm text-red-700">
+                  {error}
+                </p>
+              )}
+            </div>
+
+            {finalAmount > 0 && !submitted && (
+              <div className="flex items-center gap-3 rounded-xl border-l-4 border-green-600 bg-green-50 p-5">
+                <CheckCircle2 className="h-6 w-6 flex-shrink-0 text-green-700" aria-hidden="true" />
+                <p className="font-semibold text-green-900">
+                  Selected: {donationType} donation of {formatUsd(finalAmount)}
+                </p>
+              </div>
+            )}
+
+            <div className="flex items-center gap-3 rounded-xl border-l-4 border-brand-600 bg-brand-50 p-5">
+              <Heart className="h-6 w-6 flex-shrink-0 text-brand-800" aria-hidden="true" />
+              <p className="text-gray-700">
+                Every gift, big or small, helps us empower the next generation
+                of leaders and create lasting impact in communities.
               </p>
             </div>
 
-            <form
-              onSubmit={(e) => {
-                console.log("🟣 FORM SUBMIT EVENT TRIGGERED!");
-                console.log("🟣 Form submit event:", e);
-                handleSubmit(e);
-              }}
-              className="space-y-8"
-            >
-              {/* Frequency Selection */}
-              <div>
-                <label className="block text-xl font-semibold text-gray-800 mb-6">
-                  Frequency:
-                </label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      console.log("🟠 FREQUENCY BUTTON CLICKED: one-time");
-                      setDonationType("one-time");
-                    }}
-                    className={`p-6 rounded-xl text-center transition-all duration-300 flex items-center justify-center ${
-                      donationType === "one-time"
-                        ? "bg-blue-600 text-white shadow-lg ring-2 ring-blue-500"
-                        : "bg-gray-50 text-gray-700 hover:bg-blue-50 hover:text-blue-600 border-2 border-gray-200"
-                    }`}
-                  >
-                    <Calendar className="mr-3" size={24} />
-                    <span className="text-lg font-semibold">One-time</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      console.log("🟠 FREQUENCY BUTTON CLICKED: monthly");
-                      setDonationType("monthly");
-                    }}
-                    className={`p-6 rounded-xl text-center transition-all duration-300 flex items-center justify-center ${
-                      donationType === "monthly"
-                        ? "bg-blue-600 text-white shadow-lg ring-2 ring-blue-500"
-                        : "bg-gray-50 text-gray-700 hover:bg-blue-50 hover:text-blue-600 border-2 border-gray-200"
-                    }`}
-                  >
-                    <Calendar className="mr-3" size={24} />
-                    <span className="text-lg font-semibold">Monthly</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Suggested Amounts */}
-              <div>
-                <label className="block text-xl font-semibold text-gray-800 mb-6">
-                  Suggested Gift Amounts (USD):
-                </label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {suggestedAmounts.map((amount) => (
-                    <button
-                      key={amount}
-                      type="button"
-                      onClick={() => {
-                        console.log("🔵 AMOUNT BUTTON CLICKED:", amount);
-                        handleAmountSelect(amount);
-                      }}
-                      className={`py-6 px-4 rounded-xl text-center transition-all duration-300 ${
-                        selectedAmount === amount
-                          ? "bg-blue-600 text-white shadow-lg ring-2 ring-blue-500"
-                          : "bg-gray-50 text-gray-800 hover:bg-blue-50 hover:text-blue-600 border-2 border-gray-200"
-                      }`}
-                    >
-                      <div className="text-2xl font-bold">${amount}</div>
-                      <div className="text-sm mt-1">
-                        {
-                          impactExamples.find((ex) => ex.amount === amount)
-                            ?.impact
-                        }
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Custom Amount */}
-              <div>
-                <label
-                  htmlFor="custom-amount"
-                  className="block text-xl font-semibold text-gray-800 mb-4"
-                >
-                  Or enter your own amount:
-                </label>
-                <div className="relative max-w-md mx-auto">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 text-2xl font-bold">
-                    $
-                  </span>
-                  <input
-                    type="text"
-                    id="custom-amount"
-                    value={customAmount}
-                    onChange={handleCustomAmountChange}
-                    placeholder="e.g., 250"
-                    className="w-full pl-12 pr-16 py-4 border-2 border-gray-300 rounded-xl text-2xl font-bold text-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
-                  />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-lg font-semibold">
-                    USD
-                  </span>
-                </div>
-              </div>
-
-              {/* Selected Amount Display */}
-              {(selectedAmount || customAmount) && (
-                <div className="bg-green-50 p-6 rounded-xl border-l-4 border-green-500">
-                  <div className="flex items-center">
-                    <CheckCircle className="w-6 h-6 text-green-600 mr-3" />
+            <div aria-live="polite">
+              {submitted && (
+                <div className="rounded-xl border border-gold-200 bg-gold-50 p-6">
+                  <div className="flex gap-3">
+                    <Info className="mt-0.5 h-6 w-6 flex-shrink-0 text-gold-600" aria-hidden="true" />
                     <div>
-                      <p className="text-lg font-semibold text-green-800">
-                        Selected: {donationType} donation of $
-                        {selectedAmount || customAmount}
+                      <p className="font-semibold text-gray-900">
+                        Thank you for choosing to give {formatUsd(submitted.amount)}
+                        {submitted.type === "monthly" ? " per month" : ""}!
                       </p>
-                      <p className="text-sm text-green-600 mt-1">
-                        Ready to make your donation!
+                      <p className="mt-1 text-gray-700">
+                        Online payments are not available yet. To complete your
+                        gift, please contact us and we&apos;ll help you finish it.
                       </p>
+                      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                        <a
+                          href={`mailto:${ORG.email}?subject=${mailSubject}`}
+                          className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-800 px-5 py-2.5 font-semibold text-white hover:bg-brand-900"
+                        >
+                          <Mail className="h-4 w-4" aria-hidden="true" />
+                          Email us
+                        </a>
+                        <a
+                          href={ORG.phoneHref}
+                          className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-brand-800 px-5 py-2.5 font-semibold text-brand-800 hover:bg-brand-50"
+                        >
+                          <Phone className="h-4 w-4" aria-hidden="true" />
+                          {ORG.phone}
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
+            </div>
 
-              {/* Impact Message */}
-              <div className="bg-blue-50 p-6 rounded-xl border-l-4 border-blue-500">
-                <div className="flex items-center">
-                  <Heart className="w-6 h-6 text-blue-600 mr-3" />
-                  <p className="text-lg text-gray-700">
-                    Every gift, big or small, helps us empower the next
-                    generation of leaders and create lasting impact in
-                    communities.
-                  </p>
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <div className="text-center">
-                <button
-                  type="submit"
-                  onClick={(e) => {
-                    console.log("🟢 BUTTON CLICKED!");
-                    console.log("🟢 Button click event:", e);
-                    console.log("🟢 Button element:", e.target);
-                    handleSubmit(e);
-                  }}
-                  className="bg-green-600 text-white py-4 px-12 rounded-xl text-xl font-bold hover:bg-green-700 transition-all duration-300 shadow-lg hover:shadow-xl flex items-center justify-center mx-auto"
-                >
-                  <DollarSign className="mr-3" size={24} />
-                  Donate Now
-                  <ArrowRight className="ml-3" size={20} />
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </section>
-
-      {/* Impact Section */}
-      <section className="py-20 bg-blue-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Your Impact
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              See how your donation makes a difference in the lives of our
-              scholars
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {impactExamples.map((example, index) => (
-              <div
-                key={index}
-                className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 text-center"
+            <div className="text-center">
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-3 rounded-xl bg-green-700 px-10 py-4 text-lg font-bold text-white shadow-sm transition hover:bg-green-800"
               >
-                <div className="text-blue-600 mb-4 flex justify-center">
-                  {example.icon}
-                </div>
-                <div className="text-3xl font-bold text-blue-600 mb-2">
-                  ${example.amount}
-                </div>
-                <p className="text-gray-600">{example.impact}</p>
-              </div>
-            ))}
-          </div>
+                Donate Now
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
         </div>
-      </section>
-    </div>
+      </Section>
+
+      <Section tone="brand">
+        <SectionHeading eyebrow="Giving" title="Your Impact">
+          <p>See how your donation makes a difference in the lives of our scholars.</p>
+        </SectionHeading>
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {impactExamples.map((ex) => (
+            <li key={ex.amount} className="rounded-2xl bg-white p-6 text-center shadow-sm">
+              <span className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-800">
+                <ex.icon className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <p className="text-3xl font-bold text-brand-800">{formatUsd(ex.amount)}</p>
+              <p className="mt-1 text-gray-600">{ex.impact}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </>
   );
 };
 

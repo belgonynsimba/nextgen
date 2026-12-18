@@ -140,7 +140,7 @@ const Apply = () => {
         </div>
       </Section>
 
-      <Contact />
+      <Contact defaultSubject="Student enrollment" />
     </>
   );
 };

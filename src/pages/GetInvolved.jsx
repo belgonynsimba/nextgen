@@ -181,8 +181,8 @@ const GetInvolved = () => {
         subtitle="Make Real Opportunity Possible"
         actions={
           <>
-            <Button to="/donate" variant="gold" size="lg">
-              Donate Now <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <Button to="/donate#contact" variant="gold" size="lg">
+              Contact Us to Support <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Button>
             <PartnerButton variant="outline-light" size="lg">
               <Handshake className="h-5 w-5" aria-hidden="true" />
@@ -211,7 +211,7 @@ const GetInvolved = () => {
         </div>
       </Section>
 
-      <Section tone="brand">
+      <Section id="opportunity-society" tone="brand">
         <SectionHeading eyebrow="Leadership giving" title="The Opportunity Society">
           <p>
             A community of visionary donors dedicated to empowering the next
@@ -304,8 +304,8 @@ const GetInvolved = () => {
                 </div>
               ))}
             </dl>
-            <Button to="/donate" className="w-full" size="lg">
-              Donate Now <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <Button to="/donate#contact" className="w-full" size="lg">
+              Contact Us to Support <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
         </div>

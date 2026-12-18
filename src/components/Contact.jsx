@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { ORG } from "../config/site";
 import { sendFormSubmission, isValidEmail } from "../lib/formsubmit";
@@ -9,7 +10,16 @@ import {
   SubmitButton,
 } from "./ui/FormFields";
 
-const initialValues = { name: "", email: "", subject: "", message: "", _gotcha: "" };
+const CONTACT_SUBJECTS = [
+  "General question",
+  "Student enrollment",
+  "Partnership inquiry",
+  "Donation inquiry",
+  "Other",
+];
+
+// Submissions faster than this are almost certainly automated.
+const MIN_FILL_TIME_MS = 2500;
 
 function validate(v) {
   return {
@@ -19,7 +29,7 @@ function validate(v) {
       : isValidEmail(v.email)
       ? ""
       : "Please enter a valid email address, like name@example.com.",
-    subject: v.subject.trim() ? "" : "Please add a subject.",
+    subject: v.subject ? "" : "Please choose a subject.",
     message: !v.message.trim()
       ? "Please enter a message."
       : v.message.trim().length < 10
@@ -28,22 +38,49 @@ function validate(v) {
   };
 }
 
-async function submit(v) {
-  await sendFormSubmission(
-    {
-      Name: v.name.trim(),
-      Email: v.email.trim(),
-      Subject: v.subject.trim(),
-      Message: v.message.trim(),
-    },
-    {
-      subject: `NextGen Contact: ${v.subject.trim()}`,
-      replyTo: v.email.trim(),
-    }
-  );
-}
+/**
+ * Contact section. Submissions are emailed to FORM_NOTIFICATION_EMAIL via
+ * FormSubmit (see src/config/site.js).
+ *
+ * @param {string} [defaultSubject]  Preselects a subject, e.g. "Donation inquiry".
+ * @param {string} [title]           Section heading.
+ * @param {React.ReactNode} [intro]  Text shown under the heading.
+ */
+export default function Contact({
+  defaultSubject = "",
+  title = "Get in Touch",
+  intro = "Have questions about our programs? We'd love to hear from you. Reach out to us directly or fill out the contact form.",
+}) {
+  // When the form was first shown; used to reject instant bot submissions.
+  const [startedAt] = useState(() => Date.now());
 
-export default function Contact() {
+  const initialValues = {
+    name: "",
+    email: "",
+    subject: CONTACT_SUBJECTS.includes(defaultSubject) ? defaultSubject : "",
+    message: "",
+    _gotcha: "",
+  };
+
+  async function submit(v) {
+    if (Date.now() - startedAt < MIN_FILL_TIME_MS) {
+      throw new Error("That was quick! Please wait a moment and try sending again.");
+    }
+    await sendFormSubmission(
+      {
+        Name: v.name.trim(),
+        Email: v.email.trim(),
+        Subject: v.subject,
+        Message: v.message.trim(),
+        _honey: v._gotcha, // FormSubmit discards submissions where this is filled
+      },
+      {
+        subject: `NextGen Contact: ${v.subject} from ${v.name.trim()}`,
+        replyTo: v.email.trim(),
+      }
+    );
+  }
+
   const { values, errors, status, serverError, formRef, handleChange, handleBlur, handleSubmit } =
     useForm(initialValues, validate, submit);
 
@@ -88,8 +125,14 @@ export default function Contact() {
     error: errors[name],
   });
 
+  const submitting = status === "submitting";
+
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-24 bg-slate-50 py-16 sm:py-20 lg:py-24">
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="scroll-mt-24 bg-slate-50 py-16 sm:py-20 lg:py-24"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-5">
           {/* Contact info */}
@@ -98,12 +141,9 @@ export default function Contact() {
               Contact Us
             </p>
             <h2 id="contact-heading" className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-              Get in Touch
+              {title}
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-gray-600">
-              Have questions about our programs? We&apos;d love to hear from
-              you. Reach out to us directly or fill out the contact form.
-            </p>
+            <p className="mt-4 text-lg leading-relaxed text-gray-600">{intro}</p>
 
             <ul className="mt-8 space-y-6">
               {contactInfo.map((info) => (
@@ -127,38 +167,62 @@ export default function Contact() {
                 status={status}
                 successTitle="Message sent — thank you!"
                 successText="Thanks for reaching out. We'll get back to you soon."
-                errorText={serverError}
+                errorText={`${serverError} You can also email us at ${ORG.email} or call ${ORG.phone}.`}
               />
 
-              <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
+              <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                noValidate
+                aria-busy={submitting || undefined}
+                className="space-y-5"
+              >
                 <p className="text-sm text-gray-500">
                   Fields marked <span className="text-red-700" aria-hidden="true">*</span>
                   <span className="sr-only">with an asterisk</span> are required.
                 </p>
                 <Honeypot value={values._gotcha} onChange={handleChange} />
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <TextField {...fieldProps("name")} label="Name" required autoComplete="name" />
+                <fieldset disabled={submitting} className="space-y-5">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <TextField
+                      {...fieldProps("name")}
+                      label="Name"
+                      required
+                      autoComplete="name"
+                      maxLength={100}
+                    />
+                    <TextField
+                      {...fieldProps("email")}
+                      type="email"
+                      label="Email"
+                      required
+                      autoComplete="email"
+                      inputMode="email"
+                      maxLength={254}
+                    />
+                  </div>
+                  <TextField {...fieldProps("subject")} as="select" label="Subject" required>
+                    <option value="" disabled>
+                      Choose a subject…
+                    </option>
+                    {CONTACT_SUBJECTS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </TextField>
                   <TextField
-                    {...fieldProps("email")}
-                    type="email"
-                    label="Email"
+                    {...fieldProps("message")}
+                    as="textarea"
+                    rows={5}
+                    label="Message"
                     required
-                    autoComplete="email"
-                    inputMode="email"
+                    maxLength={5000}
                   />
-                </div>
-                <TextField {...fieldProps("subject")} label="Subject" required maxLength={150} />
-                <TextField
-                  {...fieldProps("message")}
-                  as="textarea"
-                  rows={5}
-                  label="Message"
-                  required
-                  maxLength={5000}
-                />
+                </fieldset>
 
-                <SubmitButton submitting={status === "submitting"} submittingText="Sending…">
+                <SubmitButton submitting={submitting} submittingText="Sending…">
                   Send Message
                 </SubmitButton>
               </form>

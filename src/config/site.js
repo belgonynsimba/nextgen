@@ -49,7 +49,13 @@ export const ORG = {
   name: "NextGen Scholars Academy",
   shortName: "NextGen",
   tagline: "Empowering Minds, Brightening Futures",
-  email: "belgony.nsimba@nextgenscholarsacademy.com",
+  // Primary public address (used where only one address fits).
+  email: "info@nextgenscholarsacademy.com",
+  // All public addresses, shown in the contact section, footer, and Partners page.
+  emails: [
+    "info@nextgenscholarsacademy.com",
+    "belgony.nsimba@nextgenscholarsacademy.com",
+  ],
   phone: "(206) 823-4047",
   phoneHref: "tel:+12068234047",
   address: {

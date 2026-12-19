@@ -109,9 +109,13 @@ export default function Contact({
       icon: Mail,
       title: "Email",
       content: (
-        <a href={`mailto:${ORG.email}`} className="break-all text-brand-800 hover:underline">
-          {ORG.email}
-        </a>
+        <span className="flex flex-col">
+          {ORG.emails.map((email) => (
+            <a key={email} href={`mailto:${email}`} className="break-all text-brand-800 hover:underline">
+              {email}
+            </a>
+          ))}
+        </span>
       ),
     },
   ];

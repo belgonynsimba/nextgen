@@ -205,10 +205,12 @@ const Partners = () => {
                 <Phone className="h-5 w-5 text-brand-700" aria-hidden="true" />
                 <a href={ORG.phoneHref} className="hover:underline">{ORG.phone}</a>
               </li>
-              <li className="flex items-center gap-3">
-                <Mail className="h-5 w-5 flex-shrink-0 text-brand-700" aria-hidden="true" />
-                <a href={`mailto:${ORG.email}`} className="break-all hover:underline">{ORG.email}</a>
-              </li>
+              {ORG.emails.map((email) => (
+                <li key={email} className="flex items-center gap-3">
+                  <Mail className="h-5 w-5 flex-shrink-0 text-brand-700" aria-hidden="true" />
+                  <a href={`mailto:${email}`} className="break-all hover:underline">{email}</a>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="lg:col-span-3">

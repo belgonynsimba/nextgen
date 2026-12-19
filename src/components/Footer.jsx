@@ -98,9 +98,13 @@ const Footer = () => {
               </p>
               <p className="flex gap-3">
                 <Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-gold-300" aria-hidden="true" />
-                <a href={`mailto:${ORG.email}`} className="break-all hover:text-white hover:underline">
-                  {ORG.email}
-                </a>
+                <span className="flex flex-col gap-1">
+                  {ORG.emails.map((email) => (
+                    <a key={email} href={`mailto:${email}`} className="break-all hover:text-white hover:underline">
+                      {email}
+                    </a>
+                  ))}
+                </span>
               </p>
             </address>
           </div>
